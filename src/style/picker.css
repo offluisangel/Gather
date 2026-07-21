@@ -1,0 +1,309 @@
+/* src/style/picker.css */
+.ig-picker-overlay,
+.ig-picker-panel {
+  --igd-surface: rgba(18, 18, 20, 0.94);
+  --igd-surface-raised: rgba(34, 34, 38, 0.96);
+  --igd-overlay: rgba(0, 0, 0, 0.68);
+  --igd-border: rgba(255, 255, 255, 0.12);
+  --igd-border-strong: rgba(255, 255, 255, 0.22);
+  --igd-text-primary: #f5f5f7;
+  --igd-text-secondary: #a9a9b2;
+  --igd-accent: #5b8cff;
+  --igd-accent-hover: #739dff;
+  --igd-success: #34c784;
+  --igd-error: #ff626d;
+  --igd-radius-panel: 20px;
+  --igd-radius-control: 12px;
+  --igd-radius-toast: 14px;
+  --igd-shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.48);
+  --igd-focus-ring: 0 0 0 3px rgba(91, 140, 255, 0.32);
+}
+
+.ig-picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--igd-overlay);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 16px;
+  animation: ig-picker-bg-in 0.2s ease forwards;
+}
+
+@keyframes ig-picker-bg-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ig-picker-panel {
+  background: var(--igd-surface);
+  border: 1px solid var(--igd-border);
+  border-radius: var(--igd-radius-panel);
+  box-shadow: var(--igd-shadow-elevated);
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  animation: ig-picker-in 0.25s ease-out forwards;
+  color: var(--igd-text-primary);
+}
+
+@keyframes ig-picker-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ig-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px;
+  flex-shrink: 0;
+}
+
+.ig-picker-title {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 20px;
+  color: var(--igd-text-primary);
+}
+
+.ig-picker-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--igd-text-secondary);
+  margin-top: 4px;
+}
+
+.ig-picker-close {
+  background: transparent;
+  border: none;
+  color: var(--igd-text-secondary);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--igd-radius-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+  margin: -4px -4px 0 0;
+}
+.ig-picker-close:hover {
+  background: var(--igd-surface-raised);
+  color: var(--igd-text-primary);
+}
+.ig-picker-close:focus-visible {
+  outline: none;
+  box-shadow: var(--igd-focus-ring);
+}
+
+.ig-picker-select-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+.ig-picker-select-all:hover { background: rgba(255, 255, 255, 0.04); }
+.ig-picker-select-all:focus-visible {
+  outline: none;
+  box-shadow: var(--igd-focus-ring);
+  border-radius: var(--igd-radius-control);
+}
+.ig-picker-select-all span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--igd-text-secondary);
+}
+
+.ig-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.ig-picker-grid::-webkit-scrollbar { width: 6px; }
+.ig-picker-grid::-webkit-scrollbar-track { background: transparent; }
+.ig-picker-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.ig-picker-item {
+  position: relative;
+  aspect-ratio: 1;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: var(--igd-radius-control);
+  border: 2px solid transparent;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.ig-picker-item:hover {
+  border-color: var(--igd-border-strong);
+  transform: scale(1.01);
+}
+
+.ig-picker-item:focus-visible {
+  outline: none;
+  box-shadow: var(--igd-focus-ring);
+}
+
+.ig-picker-item.selected {
+  border-color: var(--igd-accent);
+}
+
+.ig-picker-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ig-picker-item.selected img {
+  filter: brightness(0.7);
+}
+
+.ig-picker-item .ig-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.ig-picker-item.selected .ig-check {
+  background: var(--igd-accent);
+  border-color: var(--igd-accent);
+}
+
+.ig-picker-item .ig-check svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.15s ease;
+}
+.ig-picker-item.selected .ig-check svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ig-picker-item .ig-video-badge {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  color: #fafafa;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ig-picker-footer {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--igd-border);
+  flex-shrink: 0;
+}
+
+.ig-picker-download-btn {
+  width: 100%;
+  min-height: 44px;
+  background: var(--igd-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--igd-radius-control);
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(91, 140, 255, 0.3);
+}
+.ig-picker-download-btn:hover:not(:disabled) {
+  background: var(--igd-accent-hover);
+}
+.ig-picker-download-btn:active:not(:disabled) {
+  filter: brightness(0.9);
+}
+.ig-picker-download-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--igd-focus-ring), 0 4px 12px rgba(91, 140, 255, 0.3);
+}
+.ig-picker-download-btn:disabled {
+  background: var(--igd-surface-raised);
+  color: var(--igd-text-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .ig-picker-overlay {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .ig-picker-panel {
+    width: 100%;
+    max-height: 88vh;
+    max-height: 88dvh;
+    border-radius: 20px;
+  }
+
+  .ig-picker-grid {
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ig-picker-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ig-picker-overlay {
+    animation: none;
+  }
+  .ig-picker-panel {
+    animation: none;
+  }
+  .ig-picker-item {
+    transition: border-color 0.15s ease;
+  }
+  .ig-picker-item:hover {
+    transform: none;
+  }
+}

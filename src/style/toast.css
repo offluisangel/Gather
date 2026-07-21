@@ -1,0 +1,150 @@
+/* src/style/toast.css */
+.sileo-toaster {
+  --igd-surface: rgba(18, 18, 20, 0.94);
+  --igd-surface-raised: rgba(34, 34, 38, 0.96);
+  --igd-overlay: rgba(0, 0, 0, 0.68);
+  --igd-border: rgba(255, 255, 255, 0.12);
+  --igd-border-strong: rgba(255, 255, 255, 0.22);
+  --igd-text-primary: #f5f5f7;
+  --igd-text-secondary: #a9a9b2;
+  --igd-accent: #5b8cff;
+  --igd-accent-hover: #739dff;
+  --igd-success: #34c784;
+  --igd-error: #ff626d;
+  --igd-radius-panel: 20px;
+  --igd-radius-control: 12px;
+  --igd-radius-toast: 14px;
+  --igd-shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.48);
+  --igd-focus-ring: 0 0 0 3px rgba(91, 140, 255, 0.32);
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: min(360px, calc(100vw - 32px));
+}
+
+.sileo-toast {
+  pointer-events: auto;
+  position: relative;
+  background: var(--igd-surface);
+  border: 1px solid var(--igd-border);
+  border-radius: var(--igd-radius-toast);
+  padding: 13px 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--igd-text-primary);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  animation: sileo-enter 0.2s ease-out forwards;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+.sileo-toast::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--igd-text-secondary);
+}
+
+.sileo-toast[data-toast-type='loading']::before {
+  background: var(--igd-accent);
+}
+.sileo-toast[data-toast-type='success']::before {
+  background: var(--igd-success);
+}
+.sileo-toast[data-toast-type='error']::before {
+  background: var(--igd-error);
+}
+
+.sileo-toast.sileo-exit {
+  animation: sileo-exit 0.18s ease-in forwards;
+}
+
+@keyframes sileo-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sileo-exit {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+.sileo-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sileo-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sileo-icon-success { color: var(--igd-success); }
+.sileo-icon-error { color: var(--igd-error); }
+.sileo-icon-loading {
+  color: var(--igd-accent);
+  animation: sileo-spin 1s linear infinite;
+}
+
+@keyframes sileo-spin {
+  100% { transform: rotate(360deg); }
+}
+
+.sileo-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sileo-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--igd-text-primary);
+  margin: 0;
+}
+
+.sileo-description {
+  font-weight: 400;
+  color: var(--igd-text-secondary);
+  font-size: 12px;
+  line-height: 17px;
+  margin: 4px 0 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .sileo-toaster {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sileo-toast {
+    animation: none;
+  }
+  .sileo-toast.sileo-exit {
+    animation: sileo-exit-fade 0.1s ease-out forwards;
+  }
+  @keyframes sileo-exit-fade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
