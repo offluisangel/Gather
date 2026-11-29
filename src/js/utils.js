@@ -121,7 +121,10 @@ async function saveMedia(url, fileName, options = {}) {
 
     let loadingToast = null;
     if (showToast && window.toast) {
-        loadingToast = window.toast.loading({ title: 'Downloading media\u2026', description: fileName || 'Media item' });
+        const progress = { title: 'Downloading media\u2026', description: fileName || 'Media item' };
+        loadingToast = options.progressToast;
+        if (loadingToast?.isConnected) window.toast.update(loadingToast, progress);
+        else loadingToast = window.toast.loading(progress);
     }
 
     try {
@@ -134,15 +137,13 @@ async function saveMedia(url, fileName, options = {}) {
         saveFile(blob, fileName);
 
         if (showToast && window.toast) {
-            window.toast.remove(loadingToast);
-            window.toast.success({ title: 'Download complete' });
+            window.toast.finish(loadingToast, 'success', { title: 'Download complete' });
         }
         return { ok: true };
     } catch (error) {
         console.log(error);
         if (showToast && window.toast) {
-            window.toast.remove(loadingToast);
-            window.toast.error({ title: 'Download failed', description: 'We couldn\u2019t download this media. Try again.' });
+            window.toast.finish(loadingToast, 'error', { title: 'Download failed', description: 'We couldn\u2019t download this media. Try again.' });
         }
         return { ok: false, error };
     }
@@ -188,11 +189,10 @@ async function downloadMediaBatch(items, options = {}) {
     }
 
     if (window.toast && progressToast) {
-        window.toast.remove(progressToast);
         if (failed === 0) {
-            window.toast.success({ title: 'Downloads complete', description: `${downloaded} of ${total} downloaded` });
+            window.toast.finish(progressToast, 'success', { title: 'Downloads complete', description: `${downloaded} of ${total} downloaded` });
         } else {
-            window.toast.error({ title: 'Downloads finished with errors', description: `${downloaded} of ${total} downloaded \u00b7 ${failed} failed` });
+            window.toast.finish(progressToast, 'error', { title: 'Downloads finished with errors', description: `${downloaded} of ${total} downloaded \u00b7 ${failed} failed` });
         }
     }
 }

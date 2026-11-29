@@ -88,7 +88,18 @@ async function downloadPostPhotos(shortcode) {
         };
         return media;
     };
-    if (json['carousel_media']) data.media = json['carousel_media'].map(extractMediaData);
-    else data.media.push(extractMediaData(json));
+    if (json['carousel_media']) {
+        data.media = json['carousel_media'].map(item => {
+            const media = extractMediaData(item);
+            if (media.isVideo) {
+                const covers = item.image_versions2?.candidates ?? [];
+                const cover = covers.reduce((best, candidate) => {
+                    return candidate.url && (!best || candidate.width > best.width) ? candidate : best;
+                }, null);
+                if (cover) media.thumbnailUrl = cover.url;
+            }
+            return media;
+        });
+    } else data.media.push(extractMediaData(json));
     return data;
 }

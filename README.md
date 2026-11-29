@@ -19,9 +19,9 @@ A minimal Chrome extension to download photos and videos from Instagram — post
 ## Features
 
 - **Posts & Reels** — download photos and videos directly
-- **Carousels** — pick individual items from a visual selector
+- **Carousels** — compare numbered thumbnails in two columns, preview full images or video covers, and download only the selected items
 - **Stories & Highlights** — download all story media
-- **Minimal UI** — toast notifications and a glassmorphic media picker, no popups
+- **Minimal UI** — an in-page media picker and one notification that updates as a download progresses
 
 ---
 
@@ -40,7 +40,7 @@ A minimal Chrome extension to download photos and videos from Instagram — post
 | Page | Action |
 |------|--------|
 | Post or Reel | Click the icon → downloads immediately |
-| Carousel (multiple photos/videos) | Click the icon → picker appears, select items → Download |
+| Carousel (multiple photos/videos) | Click the icon → select items → Download. Use the expand button to preview an item without leaving the picker. |
 | Story / Highlight | Click the icon → downloads all story media |
 
 ---
@@ -58,7 +58,7 @@ A minimal Chrome extension to download photos and videos from Instagram — post
     │   ├── story.js        # Instagram story/highlight API
     │   ├── utils.js        # Fetch, save, and toast helpers
     │   ├── toast.js        # Sileo-inspired toast notification system
-    │   └── picker.js       # Glassmorphic media selection panel
+    │   └── picker.js       # In-page media selection panels
     └── style/
         ├── toast.css
         └── picker.css
