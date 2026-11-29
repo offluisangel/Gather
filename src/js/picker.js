@@ -183,6 +183,193 @@ class MediaPicker {
         this._updateDownloadBtn();
     }
 
+    showCarousel(items, onDownload) {
+        if (this.overlay) this.destroy();
+
+        const dialog = document.createElement('dialog');
+        dialog.className = 'ig-carousel-panel';
+        dialog.setAttribute('aria-labelledby', 'ig-carousel-title');
+        const icon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+        const check = `<span class="ig-carousel-check">${icon('m5 12 5 5L20 7')}</span>`;
+        dialog.innerHTML = `
+            <header class="ig-carousel-header">
+                <div><h2 id="ig-carousel-title">Select media</h2><p>${items.length} items available</p></div>
+                <button type="button" class="ig-carousel-icon" aria-label="Close" autofocus>${icon('m6 6 12 12M18 6 6 18')}</button>
+            </header>
+            <div class="ig-carousel-toolbar">
+                <span class="ig-carousel-count" role="status"></span>
+                <button type="button" class="ig-carousel-select-all">Select all</button>
+            </div>
+            <div class="ig-carousel-preview-bar" hidden>
+                <button type="button" class="ig-carousel-back">Back to grid</button>
+                <h3 class="ig-carousel-position" tabindex="-1" aria-live="polite"></h3>
+            </div>
+            <div class="ig-carousel-view">
+                <ol class="ig-carousel-grid" aria-label="Carousel items"></ol>
+                <div id="ig-carousel-preview" hidden>
+                    <div class="ig-carousel-frame"></div>
+                    <div class="ig-carousel-pager">
+                        <button type="button" class="ig-carousel-icon" aria-label="Previous item">${icon('m14 6-6 6 6 6')}</button>
+                        <button type="button" class="ig-carousel-choose" aria-pressed="false">${check}<span></span></button>
+                        <button type="button" class="ig-carousel-icon" aria-label="Next item">${icon('m10 6 6 6-6 6')}</button>
+                    </div>
+                </div>
+            </div>
+            <footer class="ig-carousel-footer">
+                <button type="button" class="ig-carousel-download">${icon('M12 4v11m-4-4 4 4 4-4M5 16v4h14v-4')}<span></span></button>
+            </footer>`;
+
+        const find = selector => dialog.querySelector(selector);
+        const toolbar = find('.ig-carousel-toolbar');
+        const count = find('.ig-carousel-count');
+        const selectAll = find('.ig-carousel-select-all');
+        const previewBar = find('.ig-carousel-preview-bar');
+        const position = find('.ig-carousel-position');
+        const view = find('.ig-carousel-view');
+        const grid = find('.ig-carousel-grid');
+        const preview = find('#ig-carousel-preview');
+        const frame = find('.ig-carousel-frame');
+        const previous = find('[aria-label="Previous item"]');
+        const next = find('[aria-label="Next item"]');
+        const choose = find('.ig-carousel-choose');
+        const download = find('.ig-carousel-download');
+        const selected = new Set();
+        const selectionButtons = [];
+        let active = null;
+        let opener = null;
+        let gridScroll = 0;
+
+        const syncSelection = () => {
+            selectionButtons.forEach((button, index) => button.setAttribute('aria-pressed', selected.has(index)));
+            count.textContent = `${selected.size} selected`;
+            selectAll.textContent = selected.size === items.length ? 'Clear selection' : 'Select all';
+            download.disabled = selected.size === 0;
+            download.lastElementChild.textContent = selected.size
+                ? `Download ${selected.size} item${selected.size === 1 ? '' : 's'}` : 'Select media to download';
+            if (active !== null) {
+                const isSelected = selected.has(active);
+                choose.setAttribute('aria-pressed', isSelected);
+                choose.lastElementChild.textContent = isSelected ? 'Selected' : 'Select item';
+            }
+        };
+        const toggle = index => {
+            if (selected.has(index)) selected.delete(index);
+            else selected.add(index);
+            syncSelection();
+        };
+        const visual = (item, full, label) => {
+            const placeholder = document.createElement('span');
+            placeholder.textContent = 'Preview unavailable';
+            const url = item.isVideo ? item.thumbnailUrl : (full ? item.url : item.thumbnailUrl);
+            if (!url || (item.isVideo && url === item.url)) return placeholder;
+            const img = document.createElement('img');
+            img.alt = full ? label : '';
+            if (!full) img.loading = 'lazy';
+            img.addEventListener('error', () => img.replaceWith(placeholder), { once: true });
+            img.src = url;
+            return img;
+        };
+        const renderPreview = () => {
+            const item = items[active];
+            const type = item.isVideo ? 'Video' : 'Image';
+            position.textContent = `${type} ${active + 1} of ${items.length}`;
+            frame.replaceChildren(visual(item, true, item.isVideo ? `Poster for video ${active + 1}` : `Image ${active + 1}`));
+            const focused = document.activeElement;
+            previous.disabled = active === 0;
+            next.disabled = active === items.length - 1;
+            if ((focused === previous && previous.disabled) || (focused === next && next.disabled)) {
+                position.focus({ preventScroll: true });
+            }
+            syncSelection();
+        };
+        const openPreview = (index, button) => {
+            gridScroll = view.scrollTop;
+            dialog.style.height = `${dialog.offsetHeight}px`;
+            opener = button;
+            opener.setAttribute('aria-expanded', 'true');
+            active = index;
+            toolbar.hidden = grid.hidden = true;
+            previewBar.hidden = preview.hidden = false;
+            renderPreview();
+            view.scrollTop = 0;
+            position.focus({ preventScroll: true });
+        };
+        const backToGrid = () => {
+            active = null;
+            previewBar.hidden = preview.hidden = true;
+            frame.replaceChildren();
+            toolbar.hidden = grid.hidden = false;
+            dialog.style.height = '';
+            view.scrollTop = gridScroll;
+            opener.setAttribute('aria-expanded', 'false');
+            opener.focus({ preventScroll: true });
+        };
+
+        items.forEach((item, index) => {
+            const cell = document.createElement('li');
+            cell.className = 'ig-carousel-item';
+            const label = `${item.isVideo ? 'video' : 'image'} ${index + 1}`;
+            cell.innerHTML = `
+                <button type="button" class="ig-carousel-select" aria-label="Select ${label}">
+                    <span class="ig-carousel-thumbnail"></span>
+                    <span class="ig-carousel-label">${check}${String(index + 1).padStart(2, '0')}</span>
+                </button>
+                <button type="button" class="ig-carousel-icon ig-carousel-expand" aria-label="Preview ${label}" aria-controls="ig-carousel-preview" aria-expanded="false">${icon('M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5')}</button>`;
+            const [select, expand] = cell.querySelectorAll('button');
+            const thumbnail = cell.querySelector('.ig-carousel-thumbnail');
+            thumbnail.append(visual(item, false, label));
+            if (item.isVideo) thumbnail.insertAdjacentHTML('beforeend', '<span class="ig-carousel-video">Video</span>');
+            select.addEventListener('click', () => toggle(index));
+            expand.addEventListener('click', () => openPreview(index, expand));
+            selectionButtons.push(select);
+            grid.append(cell);
+        });
+
+        const close = () => {
+            dialog.close();
+            this.destroy();
+        };
+        find('[aria-label="Close"]').addEventListener('click', close);
+        dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            close();
+        });
+        // Backdrop events are retargeted to the dialog; clicks on its padding are not dismissals.
+        const isBackdrop = event => {
+            if (event.target !== dialog) return false;
+            const { left, right, top, bottom } = dialog.getBoundingClientRect();
+            return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+        };
+        let startedOnBackdrop = false;
+        dialog.addEventListener('pointerdown', event => { startedOnBackdrop = isBackdrop(event); });
+        dialog.addEventListener('click', event => { if (startedOnBackdrop && isBackdrop(event)) close(); });
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && active !== null) {
+                event.preventDefault();
+                backToGrid();
+            }
+        });
+        find('.ig-carousel-back').addEventListener('click', backToGrid);
+        previous.addEventListener('click', () => { active -= 1; renderPreview(); });
+        next.addEventListener('click', () => { active += 1; renderPreview(); });
+        choose.addEventListener('click', () => toggle(active));
+        selectAll.addEventListener('click', () => {
+            if (selected.size === items.length) selected.clear();
+            else items.forEach((_, index) => selected.add(index));
+            syncSelection();
+        });
+        download.addEventListener('click', () => {
+            if (!selected.size) return;
+            close();
+            onDownload(items.filter((_, index) => selected.has(index)));
+        });
+
+        this.overlay = dialog;
+        document.body.append(dialog);
+        syncSelection();
+        dialog.showModal();
+    }
+
     _makeCheckbox(selected) {
         const el = document.createElement('div');
         el.className = 'ig-check' + (selected ? ' selected' : '');

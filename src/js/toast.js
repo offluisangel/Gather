@@ -10,6 +10,7 @@ class ToastService {
 
   createIconElement(type) {
     const iconContainer = document.createElement('div');
+    iconContainer.setAttribute('aria-hidden', 'true');
     iconContainer.className = `sileo-icon sileo-icon-${type}`;
     
     // SVG icons aligned with minimalist design
@@ -38,6 +39,8 @@ class ToastService {
 
     const contentWrapper = document.createElement('div');
     contentWrapper.className = 'sileo-content';
+    contentWrapper.setAttribute('role', 'status');
+    contentWrapper.setAttribute('aria-atomic', 'true');
 
     const title = document.createElement('p');
     title.className = 'sileo-title';
@@ -94,6 +97,18 @@ class ToastService {
     }
   }
 
+  finish(toast, type, { title, description = '' }) {
+    if (toast?.parentNode !== this.container || toast.classList.contains('sileo-exit')) {
+      return this.show({ title, description }, type);
+    }
+
+    toast.dataset.toastType = type;
+    toast.firstElementChild.replaceWith(this.createIconElement(type));
+    this.update(toast, { title, description });
+    setTimeout(() => this.remove(toast), 3500);
+    return toast;
+  }
+
   enforceMaxToasts() {
     while (this.container.children.length > this.maxVisibleToasts) {
       const toasts = Array.from(this.container.children);
@@ -116,8 +131,7 @@ class ToastService {
   }
 
   remove(toastElement) {
-    if (!toastElement) return;
-    if (!toastElement.parentNode) return;
+    if (!toastElement?.parentNode || toastElement.classList.contains('sileo-exit')) return;
 
     // Fallback removal for pages/environments where animation events are suppressed.
     let removed = false;
@@ -130,7 +144,12 @@ class ToastService {
     };
 
     toastElement.classList.add('sileo-exit');
-    toastElement.addEventListener('animationend', finalizeRemoval, { once: true });
+    const onExit = event => {
+      if (event.target !== toastElement || !event.animationName.startsWith('sileo-exit')) return;
+      toastElement.removeEventListener('animationend', onExit);
+      finalizeRemoval();
+    };
+    toastElement.addEventListener('animationend', onExit);
 
     // If animation does not fire, force removal after a short delay.
     setTimeout(finalizeRemoval, 500);
